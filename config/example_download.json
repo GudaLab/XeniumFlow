@@ -1,0 +1,8 @@
+{
+  "base_url": "https://www.gudalab-rtools.net/XeniumFlow/example_data",
+  "file": "XS-DAVis_example_GSE310658.zip",
+  "sha256": "dff0d075f50fe56ece9b14fefc0655eebf10c1efde90fa5b75a16ed1da80f5dc",
+  "size_mb": 40,
+  "cells": 62074,
+  "note": "Keep the ZIP in www/example_data of the deployed app so it is served at <base_url>/<file>. The app downloads it on first use when it is missing locally."
+}

@@ -1,0 +1,209 @@
+{
+  "credits": {
+    "developed_by": "Sankarasubramanian Jagadesan and Babu Guda",
+    "maintained_by": "Sankarasubramanian Jagadesan and Babu Guda",
+    "affiliation": "University of Nebraska Medical Center",
+    "contact_email": "",
+    "website_url": "https://www.gudalab-rtools.net",
+    "github_url": "https://github.com/GudaLab/XeniumFlow",
+    "deployment_url": "https://www.gudalab-rtools.net/XeniumFlow",
+    "citation": ""
+  },
+  "manual": {
+    "status": "Each step below lists the page to open and the buttons to click. Screenshots can be added under www/manual and listed in config/site_content.json.",
+    "intro": "Use this guide to work through XeniumFlow page by page. Each analysis page has its settings on the left (blue) and its figures (orange) and tables (green) on the right; every figure and table box has a show/hide button, Download plot or Download as csv.",
+    "sections": [
+      {
+        "id": "getting-started",
+        "title": "Getting started",
+        "module": "data",
+        "paragraphs": [
+          "Start with the public control/treatment example or your own Xenium files. Opening a module does not run an analysis."
+        ],
+        "steps": [
+          "Click Try the example data on Home for a first run. The example is downloaded automatically the first time (about 40 MB) and then loads.",
+          "The example loads all 62,074 segmented cells, including zero-count cells until you apply QC.",
+          "Follow Xenium Analysis > Data Upload, Quality Control, Normalization and PCA, then Clustering and UMAP before downstream analysis.",
+          "Watch every step in Run Log; installation instructions for Windows and Linux are at the end of this Manual."
+        ],
+        "images": []
+      },
+      {
+        "id": "import",
+        "title": "Data upload",
+        "module": "data",
+        "paragraphs": [
+          "Keep cell IDs consistent between counts and metadata. Supply actual sample and condition labels; biological replicates must be independent samples."
+        ],
+        "steps": [
+          "Open Xenium Analysis > Data Upload and choose the data source: the built-in example, uploaded Xenium files, a native Xenium sample manifest on the server, or a saved XeniumFlow RDS; then click Load dataset.",
+          "Add images, boundaries and transcript coordinates when available. Check image scale and registration before interpreting overlays.",
+          "After loading, check Dataset status and edit condition, batch or donor in Samples and experimental groups if needed, then click Apply sample groups."
+        ],
+        "images": []
+      },
+      {
+        "id": "qc",
+        "title": "Quality control",
+        "module": "qc",
+        "paragraphs": [
+          "Quality Control opens automatically after a dataset is loaded. Raw data are kept, so thresholds can be changed and QC applied again."
+        ],
+        "steps": [
+          "Inspect counts, detected genes, cell area and negative-control distributions by sample in the QC figures and the spatial QC map.",
+          "Set the QC thresholds and click Apply QC, then inspect the retained/excluded-cell audit table. A targeted panel may not contain mitochondrial genes."
+        ],
+        "images": []
+      },
+      {
+        "id": "preprocessing",
+        "title": "Preprocessing and clustering",
+        "module": "preprocess",
+        "paragraphs": [
+          "Remove zero-count cells through explicit QC before normalization. Parameter choices should reflect the measured gene panel and tissue."
+        ],
+        "steps": [
+          "Open Normalization and PCA, select LogNormalize or SCTransform and click Run normalization + PCA.",
+          "Open Clustering and UMAP, select the PC dimensions, neighbour count and resolution, then click Run neighbors + clusters + UMAP.",
+          "Inspect both the embedding and the spatial distribution of clusters; UMAP separation alone is not biological validation.",
+          "Integrate samples (Normalization and PCA): choose Harmony, Seurat CCA or Seurat RPCA and the batch column (usually sample); clustering and UMAP then use the integrated reduction. CCA and RPCA need LogNormalize.",
+          "Clustering and UMAP offers Louvain, Louvain with multilevel refinement, SLM and Leiden (Leiden needs the leidenbase package). For several hundred thousand cells tick Sketch clustering: clusters and UMAP are learned on a leverage-score sample and projected to every cell."
+        ],
+        "images": []
+      },
+      {
+        "id": "doublet-review",
+        "module": "doublets",
+        "title": "Doublet review",
+        "paragraphs": [
+          "The mixed-cell screen (scDblFinder) is optional and exploratory for segmented Xenium cells: true co-expression, targeted panels and segmentation errors can cause false flags."
+        ],
+        "steps": [
+          "Run Clustering and UMAP first, then open Doublet Review, set the assumed mixed-cell fraction, tick the acknowledgement and click Run doublet screen.",
+          "Review the scores on tissue and in the review table; select rows, or click Select all flagged cells.",
+          "Tick the confirmation and click Remove selected cells and recluster: normalization, integration and clustering are rerun with the saved settings."
+        ],
+        "images": []
+      },
+      {
+        "id": "spatial-images",
+        "title": "Spatial images and regions",
+        "module": "spatial",
+        "paragraphs": [
+          "Each tissue section has its own coordinate system. Bounded image and transcript previews do not reduce the imported count matrix."
+        ],
+        "steps": [
+          "In Spatial Analysis > Spatial Images choose a section or image channel, then colour cells by a group, QC metric or gene and click Render spatial view.",
+          "Check morphology alignment and optionally display cell boundaries or transcript overlays.",
+          "In Interactive ROI, choose the section before box or lasso selection. Verify selected cell IDs before saving a label. Saved regions appear in the saved-region map, composition plot and tables and are included in Bulk Downloads (Interactive_ROI folder); they can also be used as cell groups in Cell-Cell Communication.",
+          "Review the displayed-cell limit; a selection only contains cells shown in the interactive view."
+        ],
+        "images": []
+      },
+      {
+        "id": "markers-annotation",
+        "title": "Cell annotation, markers and gene plots",
+        "module": "annotation",
+        "paragraphs": [
+          "Cell-type assignments are candidates that need review against measured markers and tissue knowledge."
+        ],
+        "steps": [
+          "After Clustering and UMAP, open Cell Annotation and choose SingleR, GPTCelltype, custom signatures or manual labels. SingleR requires its reference cache; GPTCelltype requires internet access and explicit consent.",
+          "Open Markers and DE, choose Find markers for Seurat clusters or annotated cell types and click Find markers. Check Max cells/cluster: marker testing can use a per-cluster cap.",
+          "Open Gene Plots (cluster based plots, as in VisiumFlow): choose group.by (Seurat clusters or annotated cell types), the clusters to show, the number of top marker genes per cluster or a list of gene names, the plot type (dot, violin, ridge, feature, spatial or volcano) and split.by, then click Generate plots.",
+          "The table below the plot gives the percentage of cells expressing each gene in each cluster; Download plot and Download as csv save them."
+        ],
+        "images": []
+      },
+      {
+        "id": "condition-comparison",
+        "title": "Control and treatment",
+        "module": "condition",
+        "paragraphs": [
+          "The example has one deposited sample per condition. Its cell-level comparison is exploratory, not evidence of a replicated treatment effect."
+        ],
+        "steps": [
+          "Confirm sample, condition and any donor/batch columns before selecting a contrast.",
+          "Use replicate-aware pseudobulk only with independent biological replicates; inspect the design and sample counts.",
+          "Export comparison tables with analysis settings and identify exploratory analyses clearly in reports."
+        ],
+        "images": []
+      },
+      {
+        "id": "subclustering",
+        "module": "subcluster",
+        "title": "Subclustering",
+        "paragraphs": [
+          "Subclustering re-clusters selected clusters or cell types on their own variable genes, as on VisiumFlow's Subclustering pages."
+        ],
+        "steps": [
+          "Choose the grouping (Seurat clusters, annotated cell types or another label) and one or more groups.",
+          "Set normalization, variable genes, PCs, neighbours, resolution and algorithm, then click Run subclustering.",
+          "Review the subcluster UMAP, tissue map, marker dot plot and tables.",
+          "Click Save labels to the object to add a metadata column (default xs_subcluster) that the other pages can use."
+        ],
+        "images": []
+      },
+      {
+        "id": "advanced-analysis",
+        "title": "Advanced spatial analysis",
+        "module": "spstats",
+        "paragraphs": [
+          "Spatial statistics, niches, trajectories, cell-cell communication and enrichment address different questions. Not every method is appropriate for every panel."
+        ],
+        "steps": [
+          "Use Spatial Statistics and Neighborhoods and Niches to explore spatial patterns and local cell composition.",
+          "Trajectory and Pseudotime Analysis (Monocle 3): select Seurat clusters or annotated cell types and click Learn Trajectory; choose the root cluster and click Pseudotime analysis; click Find genes for genes that change along the trajectory; then Plot genes for the top 1-10 genes or your own gene list on UMAP and tissue. Justify the root and inspect cells without pseudotime.",
+          "Cell-Cell Communication (CellChat): select the cell groups, organism and spatial ranges and click Cell-Cell communication analysis for the interaction circle plots, heatmap, signaling roles and communication patterns; then select a significant pathway and click Visualize selected pathway. Treat results as hypotheses, not demonstrated signaling.",
+          "Use GO, GSEA or KEGG with the measured-panel background and inspect gene-set coverage.",
+          "Spatial Statistics also offers Geary's C and Ripley's L; Cell-Cell Communication adds a fast spatial ligand-receptor screen (CellChatDB, built-in or your own pairs) beside CellChat.",
+          "GO Enrichment, GSEA and Pathway Analysis (KEGG, Reactome, WikiPathways or Hallmark) share one Visualization dropdown: dot, bar, lollipop, enrichment map, gene-concept network (also circular), heatmap, UpSet, tree, GO hierarchy, expression boxplot and, for GSEA, ridge, running score and GSEA table."
+        ],
+        "images": []
+      },
+      {
+        "id": "spatial-domains",
+        "module": "domains",
+        "title": "Spatial domains and gradients",
+        "paragraphs": [
+          "Spatial Domains finds tissue domains from each cell's expression and its neighbourhood with BANKSY (or a built-in BANKSY-style method when the Banksy package is missing). Spatial Gradients ranks genes by how their expression changes with distance to a region."
+        ],
+        "steps": [
+          "Spatial Domains: choose the method, lambda (0.8 for domains, 0.2 for cell types), neighbours and resolution, then Run spatial domains. Domains are saved in the metadata column xs_domain.",
+          "Spatial Gradients: choose the grouping that defines the region (clusters, cell types, domains or ROI labels), the region group(s) and the maximum distance, then Run spatial gradients.",
+          "The profile plot shows the genes that change most with distance; the table lists the Spearman correlation and BH FDR of every tested gene."
+        ],
+        "images": []
+      },
+      {
+        "id": "pathway-tf-activity",
+        "module": "activity",
+        "title": "Pathway and TF activity",
+        "paragraphs": [
+          "Per-cell PROGENy pathway activity and CollecTRI / DoRothEA transcription-factor activity are scored with decoupleR; Hallmark gene sets and your own signature are scored with UCell. Targeted panels cover few footprint genes, so prefer 5K panels."
+        ],
+        "steps": [
+          "Choose the activity type, organism and decoupleR method, then Run activity analysis.",
+          "Choose how to summarize (clusters, cell types, domains) and up to six activities to map on tissue and UMAP."
+        ],
+        "images": []
+      },
+      {
+        "id": "downloads-session",
+        "title": "Bulk downloads and session records",
+        "module": "downloads",
+        "paragraphs": [
+          "Save figures, tables and provenance together so the analysis can be reviewed."
+        ],
+        "steps": [
+          "Every figure box has Download plot (JPG by default; PNG, TIFF, PDF, SVG, BMP, EPS and PS are available) and every table box has Download as csv.",
+          "Open Bulk Downloads and click Download completed results ZIP; inspect EXPORT_LOG.txt in the ZIP for skipped or failed items.",
+          "Save the analyzed object when needed with Prepare and download .rds object; an object export is not a complete restorable application session.",
+          "Download the Run Log (.txt) and the Session Info report, and retain source data and parameter choices.",
+          "Per-cell data on Bulk Downloads writes AnnData (.h5ad), 10x matrices and a cell table for Python and other tools."
+        ],
+        "images": []
+      }
+    ]
+  }
+}

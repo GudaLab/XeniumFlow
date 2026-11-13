@@ -1,0 +1,57 @@
+#!/usr/bin/env Rscript
+source("global.R")
+local({
+  tmp <- tempfile("xs_native_"); dir.create(tmp)
+  raster <- as.raster(matrix(c("red","green","blue","yellow","black","white"),2,3))
+  changed <- as.matrix(xs_image_opacity_raster(raster,.5))
+  expected <- matrix(grDevices::adjustcolor(as.vector(as.matrix(raster)),alpha.f=.5),2,3)
+  stopifnot(identical(changed,expected))
+  on.exit(unlink(tmp,recursive=TRUE),add=TRUE)
+  expect_error <- function(expr,pattern) {
+    msg <- tryCatch({force(expr);NA_character_},error=conditionMessage)
+    stopifnot(!is.na(msg),grepl(pattern,msg,ignore.case=TRUE))
+  }
+  m <- Matrix::Matrix(matrix(c(1,2,3,4,0,2,5,6,0,7,8,1),nrow=4),sparse=TRUE)
+  rownames(m) <- c("A","B","C","NegControlProbe_1"); colnames(m) <- c("001","002","003")
+  md <- data.frame(cell_id=c("003","001","002"),x_centroid=c(30,10,20),y_centroid=c(5,2,4),
+    cell_area=100,control_probe_counts=c(1,4,6))
+  write.csv(md,file.path(tmp,"cells.csv"),row.names=FALSE)
+  folder <- file.path(tmp,"cell_feature_matrix"); dir.create(folder)
+  Matrix::writeMM(m,file.path(folder,"matrix.mtx"))
+  write.table(data.frame(id=rownames(m),name=rownames(m),type=c(rep("Gene Expression",3),"Negative Control Probe")),
+    file.path(folder,"features.tsv"),sep="\t",row.names=FALSE,col.names=FALSE,quote=FALSE)
+  write.table(colnames(m),file.path(folder,"barcodes.tsv"),row.names=FALSE,col.names=FALSE,quote=FALSE)
+  counts <- xs_read_counts(folder)
+  stopifnot(identical(rownames(counts),c("A","B","C")),identical(colnames(counts),c("001","002","003")))
+  ds <- xs_load_dataset(folder,file.path(tmp,"cells.csv"))
+  stopifnot(identical(as.numeric(ds$object$center_x),c(10,20,30)),
+    all(is.finite(ds$object$negative_control_pct)),inherits(SeuratObject::LayerData(ds$object,layer="counts"),"sparseMatrix"))
+  # Native 10x HDF5 fixture including a negative-control feature.
+  h5 <- file.path(tmp,"cell_feature_matrix.h5")
+  f <- hdf5r::H5File$new(h5,mode="w"); g<-f$create_group("matrix"); features<-g$create_group("features")
+  g[["data"]]<-m@x;g[["indices"]]<-m@i;g[["indptr"]]<-m@p;g[["shape"]]<-as.integer(dim(m));g[["barcodes"]]<-colnames(m)
+  features[["name"]]<-rownames(m);features[["id"]]<-rownames(m)
+  features[["feature_type"]]<-c(rep("Gene Expression",3),"Negative Control Probe")
+  features[["genome"]]<-rep("mm10",4); f$close_all()
+  h5counts<-xs_read_counts(h5);stopifnot(isTRUE(all.equal(as.matrix(counts),as.matrix(h5counts))))
+  invalid<-counts;invalid@x[1]<--1;saveRDS(invalid,file.path(tmp,"bad.rds"))
+  expect_error(xs_read_counts(file.path(tmp,"bad.rds")),"non-negative")
+  b<-data.frame(cell_id=rep("001",4),vertex_x=c(0,1,1,0),vertex_y=c(0,0,1,1))
+  arrow::write_parquet(b,file.path(tmp,"boundaries.parquet"))
+  stopifnot(nrow(xs_read_boundaries(file.path(tmp,"boundaries.parquet")))==4)
+  t<-data.frame(cell_id="001",feature_name=c("A","B","NegControlProbe_1"),x_location=1:3,y_location=1:3,qv=c(40,10,40))
+  arrow::write_parquet(t,file.path(tmp,"transcripts.parquet"))
+  stopifnot(identical(xs_read_molecules(file.path(tmp,"transcripts.parquet"))$gene,"A"))
+  # Registration cannot be guessed from cell extrema.
+  im<-magick::image_blank(20,10,color="white");magick::image_write(im,file.path(tmp,"image.png"))
+  expect_error(xs_load_dataset(folder,file.path(tmp,"cells.csv"),image_paths=file.path(tmp,"image.png")),"pixel")
+  registered<-xs_load_dataset(folder,file.path(tmp,"cells.csv"),image_paths=file.path(tmp,"image.png"),pixel_size=.2125)
+  stopifnot(abs(registered$extents[[1]]$xmax-4.25)<1e-8)
+  manifest<-data.frame(sample=c("a","b"),condition=c("Control","Treatment"),species="mouse")
+  combined<-xs_combine_datasets(list(registered,registered),manifest)
+  stopifnot(ncol(combined$object)==6,length(combined$images)==2,!anyDuplicated(colnames(combined$object)),
+    identical(vapply(combined$images,function(im)im$sample,character(1)),setNames(c("a","b"),names(combined$images))))
+  chosen<-xs_subset_dataset(combined,sample="a")
+  stopifnot(ncol(chosen$object)==3,length(chosen$images)==1)
+  message("Xenium native H5/MTX/Parquet, exact IDs, controls, calibration and sample isolation passed")
+})
