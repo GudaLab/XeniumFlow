@@ -1,0 +1,102 @@
+{
+ "files": {
+  "qc": [
+   "Quality_Control__QC_Seurat_violins.jpg",
+   "Quality_Control__QC_relationships.jpg",
+   "Quality_Control__QC_spatial_metric.jpg",
+   "Quality_Control__QC_transcript_distribution.jpg"
+  ],
+  "preprocess": [
+   "Normalization_and_PCA__PCA_scatter.jpg",
+   "Normalization_and_PCA__PCA_elbow.jpg",
+   "Normalization_and_PCA__PCA_loadings.jpg"
+  ],
+  "cluster": [
+   "Clustering_and_UMAP__UMAP_grouped_split.jpg",
+   "Clustering_and_UMAP__Spatial_grouped_cells.jpg"
+  ],
+  "annotation": [
+   "Cell_Annotation__Annotated_UMAP.jpg",
+   "Cell_Annotation__Annotated_spatial_map.jpg",
+   "Cell_Annotation__Cell_type_marker_heatmap.jpg"
+  ],
+  "markers": [
+   "Markers_and_DE__Marker_volcano.jpg",
+   "Markers_and_DE__Marker_heatmap.jpg"
+  ],
+  "geneplots": [
+   "Gene_Plots__Gene_expression_plot.jpg"
+  ],
+  "condition": [
+   "Condition_Comparison__Condition_DE_volcano.jpg",
+   "Condition_Comparison__Condition_spatial_map.jpg"
+  ],
+  "spatial": [
+   "Spatial_Images__Spatial_explorer.jpg"
+  ],
+  "roi": [
+   "Interactive_ROI__ROI_spatial.jpg",
+   "Interactive_ROI__ROI_UMAP.jpg",
+   "Interactive_ROI__ROI_saved_regions_map.jpg",
+   "Interactive_ROI__ROI_saved_region_composition.jpg"
+  ],
+  "spstats": [
+   "Spatial_Statistics__Spatially_variable_genes.jpg",
+   "Spatial_Statistics__Moran_spatial.jpg",
+   "Spatial_Statistics__Geary_top_genes.jpg",
+   "Spatial_Statistics__Ripley_L.jpg"
+  ],
+  "niches": [
+   "Neighborhoods_and_Niches__Spatial_niches.jpg",
+   "Neighborhoods_and_Niches__Niche_composition.jpg",
+   "Neighborhoods_and_Niches__Neighborhood_enrichment_heatmap.jpg"
+  ],
+  "domains": [
+   "Spatial_Domains__Spatial_domains.jpg",
+   "Spatial_Domains__Spatial_domains_UMAP.jpg",
+   "Spatial_Domains__Domain_composition.jpg"
+  ],
+  "gradients": [
+   "Spatial_Gradients__Gradient_profiles.jpg",
+   "Spatial_Gradients__Gradient_distance_map.jpg",
+   "Spatial_Gradients__Gradient_gene_map.jpg"
+  ],
+  "subcluster": [
+   "Subclustering__Subcluster_UMAP.jpg",
+   "Subclustering__Subcluster_spatial.jpg",
+   "Subclustering__Subcluster_marker_dotplot.jpg"
+  ],
+  "trajectory": [
+   "Trajectory_and_Pseudotime_Analysis__Trajectory_plot.jpg",
+   "Trajectory_and_Pseudotime_Analysis__Trajectory_cells_in_pseudotime.jpg",
+   "Trajectory_and_Pseudotime_Analysis__Trajectory_pseudotime_by_cluster.jpg",
+   "Trajectory_and_Pseudotime_Analysis__Trajectory_pseudotime_spatial.jpg",
+   "Trajectory_and_Pseudotime_Analysis__Trajectory_top_genes_UMAP.jpg",
+   "Trajectory_and_Pseudotime_Analysis__Trajectory_top_genes_trend.jpg"
+  ],
+  "communication": [
+   "Cell-Cell_Communication__CellChat_interactions_count.jpg",
+   "Cell-Cell_Communication__CellChat_signaling_roles.jpg",
+   "Cell-Cell_Communication__CellChat_communication_patterns.jpg",
+   "Cell-Cell_Communication__CellChat_pathway_circle.jpg",
+   "Cell-Cell_Communication__CellChat_pathway_spatial.jpg",
+   "Cell-Cell_Communication__LR_screen.jpg"
+  ],
+  "network": [
+   "Gene_Network__Gene_network.jpg"
+  ],
+  "enrichment": [
+   "GO_Enrichment__GO_enrichment.jpg",
+   "GSEA__GSEA.jpg",
+   "Pathway_Analysis__Pathway_analysis.jpg"
+  ],
+  "activity": [
+   "Pathway_and_TF_Activity__Activity_heatmap.jpg",
+   "Pathway_and_TF_Activity__Activity_spatial.jpg",
+   "Pathway_and_TF_Activity__Activity_UMAP.jpg"
+  ]
+ },
+ "missing": [
+  "Doublet Review/Doublet_scores_spatial.jpg"
+ ]
+}
